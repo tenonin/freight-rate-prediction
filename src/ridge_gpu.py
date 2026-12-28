@@ -9,7 +9,6 @@ os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")  # needed for repeat
 
 import numpy as np
 import pandas as pd
-import torch
 
 from models import LoadFeatures, log_rate
 
@@ -25,11 +24,15 @@ CONFIG = {
 
 class RidgeGPU(LoadFeatures):
     def __init__(self, device=None, **config):
+        import torch  # loaded only for training: it is slow to start and predictions do not need it
+
         super().__init__()
         self.config = CONFIG | config
         self.device = device or ("cuda" if torch.cuda.is_available() else "cpu")
 
     def fit(self, train):
+        import torch
+
         c = self.config
         torch.manual_seed(c["seed"])
         torch.use_deterministic_algorithms(True)
