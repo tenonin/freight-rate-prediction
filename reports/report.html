@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Freight rate prediction: report</title>
+<style>
+@page{size:A4;margin:17mm 18mm}
+body{font:10.4pt/1.45 "Segoe UI",Arial,sans-serif;color:#191919;margin:0}
+h1{font-size:20pt;margin:0;color:#064a56}h2{font-size:13pt;margin:15pt 0 4pt;color:#064a56;break-after:avoid}
+p{margin:0 0 7pt}.by{color:#555;margin-bottom:12pt}ul{margin:0 0 7pt;padding-left:15pt}li{margin-bottom:3pt}
+table{border-collapse:collapse;width:100%;margin:5pt 0 9pt;font-size:9.4pt;break-inside:avoid}
+th{text-align:left;border-bottom:1.2pt solid #064a56;padding:3pt 5pt}td{border-bottom:.5pt solid #ddd;padding:3pt 5pt}
+.n{text-align:right}tr.win td{font-weight:600;background:#eaf2f3}
+figure{margin:7pt 0;break-inside:avoid}figure img{width:100%}figcaption{font-size:9pt;color:#555}
+.half img{width:78%;display:block;margin:auto}.half figcaption{text-align:center}
+</style></head><body>
+<h1>Freight rate prediction</h1>
+<p class="by">Lucas Tenório · Machine Learning Engineer assessment for Spotter · December 2025 predictions</p>
+
+<p><b>Summary.</b> The final model is a Ridge Regression that predicts the log of the rate per mile. Tested on months it had not seen, its average error was <b>$39 per load (1.6%)</b>, against $104 for a simple rate table. These figures exclude test loads with corrupted prices.</p>
+
+<h2>1. What the data showed</h2>
+<ul>
+<li><b><code>quote_signal</code> is unsafe.</b> It almost copies the rate per mile in five months, mirrors it in four and is unrelated in August. Nothing in the labeled data says which rule applies in November and December, so it is not used.</li>
+<li><b>1.4% of prices look corrupted.</b> 677 loads cost less than half or more than twice the typical rate, with almost nothing in between. Similar loads on the same lanes had normal prices. They were removed from training only.</li>
+<li><b>Negative weights are sign errors.</b> Loads with a negative weight are priced like loads with the same positive weight, so the absolute value is used. Missing weights take the training median, and missing <code>market_index</code> values take the median of the same day.</li>
+<li><b>Eight cities appear only in the validation file</b> and touch 12% of its loads. The model describes a city by its position on the map, so a new city can borrow from its neighbors.</li>
+</ul>
+<figure class="half"><img src="figures/06_feature_stability.png"><figcaption>Figure 1. Only quote_signal changes sign from month to month.</figcaption></figure>
+
+<h2>2. Train/test split and validation</h2>
+<p>The task is to learn from the past and price the next two months, so the validation does the same. Each round trains on every month before a cut-off date and tests on the two months after it.</p>
+<table><tr><th>Round</th><th>Train</th><th class="n">Loads after cleaning</th><th>Test</th><th class="n">Clean loads</th></tr>
+<tr><td>1</td><td>January to April</td><td class="n">18,835</td><td>May and June</td><td class="n">9,571</td></tr>
+<tr><td>2</td><td>January to June</td><td class="n">28,406</td><td>July and August</td><td class="n">9,538</td></tr>
+<tr><td>3</td><td>January to August</td><td class="n">37,944</td><td>September and October</td><td class="n">9,379</td></tr></table>
+<ul>
+<li><b>No leakage:</b> medians and price limits are computed on the training part of each round, and models never receive the test prices.</li>
+<li><b>New cities:</b> an extra test hides eight random cities from training and scores only the loads that touch them.</li>
+<li><b>Metric:</b> average error in dollars (MAE) on clean loads. Results with corrupted test prices are also reported.</li>
+</ul>
+<p><b>Why not a random split?</b> It picks the wrong model. The same LightGBM was tested both ways:</p>
+<table><tr><th>Features</th><th class="n">Error, random split</th><th class="n">Error, future months</th></tr>
+<tr><td>With <code>quote_signal</code> and month</td><td class="n">$27 (looks best)</td><td class="n">$80 (worst)</td></tr>
+<tr><td>With month, without <code>quote_signal</code></td><td class="n">$35</td><td class="n">$61 (best)</td></tr></table>
+
+<h2>3. Model choice</h2>
+<p>Every model was tested alone, with the same rounds, cleaning and metric.</p>
+<table><tr><th>Model</th><th class="n">May-Jun</th><th class="n">Jul-Aug</th><th class="n">Sep-Oct</th><th class="n">MAE</th><th class="n">MAPE</th><th class="n">MAE, new cities</th></tr>
+@@ROWS@@</table>
+<ul>
+<li><b>Ridge Regression won all three rounds.</b> Its advantage over the best LightGBM is $6.1 per load (95% interval: $2.4 to $10.4, resampling whole weeks).</li>
+<li><b>The features matter more than the algorithm.</b> Without the daily <code>market_index</code> level the error rises to $101; without the trend or the quarter-end effect, to about $65.</li>
+<li><b>ARIMA and exponential smoothing</b> forecast one rate per mile per day, so they cannot tell a Reefer from a Dry Van.</li>
+<li><b>Corrupted prices dominate RMSE.</b> With them in the test, Ridge goes from an RMSE of $57 to $626, and its MAE from $39 to $93.</li>
+</ul>
+<p><b>Final training.</b> The model was trained on all ten months (47,323 loads) for 1,000 epochs on a GPU: Adam, batch size 1,024, learning rate 0.01 falling to zero, L2 penalty <code>alpha</code> = 1. On the three rounds it reaches the same error as the direct solution ($38.89 and $38.90), which confirms that training converged.</p>
+
+<h2>4. December predictions</h2>
+<figure><img src="../scorer_results/candidate_december.png"><figcaption>Figure 2. Fixed December chart produced by the provided score.py.</figcaption></figure>
+<p>Only the date changes, and the prediction goes from $821 on December 1 to $874 on December 31. The waves follow <code>market_index</code>, taken as the daily median of the validation file. The climb comes mostly from a quarter-end premium of up to about 3%, seen in March, June and September.</p>
+
+<h2>5. Limits</h2>
+<ul>
+<li>All ten months were explored before the features were designed, so the validation error is somewhat optimistic.</li>
+<li>The December climb relies on only three earlier quarter ends.</li>
+<li>Christmas and New Year are not modeled, because the labeled data stops in October.</li>
+<li>If the final data has corrupted prices, no model can predict them, and RMSE will be much higher than MAE.</li>
+</ul>
+</body></html>

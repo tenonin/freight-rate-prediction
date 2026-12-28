@@ -1,0 +1,19 @@
+{
+  "model": "Ridge Regression",
+  "epochs": 1000,
+  "batch_size": 1024,
+  "learning_rate": 0.01,
+  "alpha": 1.0,
+  "optimizer": "Adam",
+  "seed": 42,
+  "learning_rate_schedule": "cosine, down to 0",
+  "region_width_degrees": 2.0,
+  "loss": "mean squared error + L2 penalty",
+  "target": "log of rate per mile",
+  "device": "NVIDIA GeForce RTX 3050 Laptop GPU",
+  "features": 141,
+  "training_loads": 47323,
+  "corrupted_prices_removed": 677,
+  "final_ridge_loss": 0.024916721507906914,
+  "final_train_error_percent": 1.5331984758377075
+}

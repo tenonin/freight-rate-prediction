@@ -1,0 +1,11 @@
+      ridge  lightgbm   arima  smoothing
+date                                    
+5     36.80     34.41  212.32     225.01
+6     39.63     63.96  221.55     227.90
+7     36.98     42.16  215.74     298.47
+8     43.68     47.50  216.55     377.35
+9     37.77     32.48  223.06     211.89
+10    38.67     49.89  195.26     196.79
+MAE(lightgbm) - MAE(ridge): +6.11 dollars, 95% interval +2.39 to +10.36
+MAE(arima) - MAE(ridge): +175.13 dollars, 95% interval +170.61 to +179.68
+MAE(smoothing) - MAE(ridge): +217.46 dollars, 95% interval +194.83 to +242.06

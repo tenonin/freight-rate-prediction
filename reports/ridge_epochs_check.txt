@@ -1,0 +1,14 @@
+
+direct solution (Stage 3)
+   fold test_rows    n   MAE  RMSE  MAPE%  bias%
+May-Jun     clean 9571 38.19 56.01   1.55  -0.59
+Jul-Aug     clean 9538 40.27 58.12   1.71   0.91
+Sep-Oct     clean 9379 38.23 55.39   1.64  -0.30
+average MAE: 38.90
+
+1,000 epochs on the GPU
+   fold test_rows    n   MAE  RMSE  MAPE%  bias%
+May-Jun     clean 9571 38.18 55.98   1.55  -0.58
+Jul-Aug     clean 9538 40.27 58.12   1.71   0.91
+Sep-Oct     clean 9379 38.23 55.41   1.64  -0.30
+average MAE: 38.89

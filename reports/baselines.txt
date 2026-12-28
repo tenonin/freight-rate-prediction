@@ -1,0 +1,43 @@
+
+== flat rate per mile: future months ==
+   fold test_rows    n    MAE   RMSE  MAPE%  bias%
+May-Jun     clean 9571 189.83 244.87   9.82  -2.11
+May-Jun       all 9696 241.78 671.84  11.89  -3.35
+Jul-Aug     clean 9538 199.15 289.88   9.03   3.04
+Jul-Aug       all 9671 249.02 674.72  11.16   1.68
+Sep-Oct     clean 9379 203.69 295.92   9.27   3.05
+Sep-Oct       all 9523 256.95 684.25  11.63   1.60
+              MAE    RMSE  MAPE%  bias%
+test_rows                              
+all        249.25  676.94  11.56  -0.02
+clean      197.56  276.89   9.37   1.33
+-- flat rate per mile: future months + 8 hidden cities (5 draws) --
+              MAE    RMSE  MAPE%  bias%
+test_rows                              
+all        246.87  661.86  11.43  -0.01
+clean      197.05  271.42   9.29   1.24
+
+== rate table: future months ==
+   fold test_rows    n    MAE   RMSE  MAPE%  bias%
+May-Jun     clean 9571 148.72 198.23   6.06  -5.85
+May-Jun       all 9696 201.38 665.71   8.18  -7.05
+Jul-Aug     clean 9538  82.75 115.13   3.68  -0.70
+Jul-Aug       all 9671 134.34 630.36   5.92  -2.00
+Sep-Oct     clean 9379  79.16 108.46   3.57  -0.67
+Sep-Oct       all 9523 134.83 638.31   6.08  -2.07
+              MAE    RMSE  MAPE%  bias%
+test_rows                              
+all        156.85  644.79   6.73  -3.71
+clean      103.54  140.60   4.44  -2.41
+-- rate table: future months + 8 hidden cities (5 draws) --
+              MAE    RMSE  MAPE%  bias%
+test_rows                              
+all        157.48  630.32   6.63  -3.66
+clean      106.29  143.52   4.42  -2.44
+
+== quote_signal and split experiment (MAE in dollars, clean rows) ==
+                   random split   May    Jun   Jul    Aug    Sep    Oct  future avg
+no signal                  51.8  36.5   84.1  39.9   69.1  131.4  102.0        77.2
+no signal + month          35.4  36.6   84.9  59.2   65.9   65.4   55.9        61.3
+signal                     37.4  27.4   69.6  35.9  120.8   88.7   72.8        69.2
+signal + month             27.0  26.3  113.5  95.2  132.7   56.8   52.7        79.5
