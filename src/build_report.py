@@ -4,6 +4,7 @@ Run from the project root:  python src/build_report.py
 """
 import shutil
 import subprocess
+import tempfile
 from pathlib import Path
 
 import pandas as pd
@@ -29,9 +30,17 @@ def main():
     page.write_text(Path("reports/report.html").read_text(encoding="utf-8").replace("@@ROWS@@", "\n".join(rows)), encoding="utf-8")
     browser = next(path for path in map(shutil.which, BROWSERS) if path)
     output = Path("reports/report.pdf").resolve()
-    subprocess.run([browser, "--headless", "--disable-gpu", "--no-pdf-header-footer",
-                    f"--print-to-pdf={output}", page.as_uri()], check=True, capture_output=True)
+    try:
+        output.unlink(missing_ok=True)
+    except PermissionError:
+        raise SystemExit("report.pdf is open in another program. Close it and run again.")
+    # A separate profile, so a browser window that is already open does not take over the job.
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as profile:
+        subprocess.run([browser, "--headless", "--disable-gpu", "--no-pdf-header-footer", f"--user-data-dir={profile}",
+                        f"--print-to-pdf={output}", page.as_uri()], check=True, capture_output=True, timeout=60)
     page.unlink()
+    if not output.exists():
+        raise SystemExit("The browser did not create the PDF.")
     print(f"Saved {output}")
 
 

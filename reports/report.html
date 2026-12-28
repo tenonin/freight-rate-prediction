@@ -57,7 +57,17 @@ figure{margin:7pt 0;break-inside:avoid}figure img{width:100%}figcaption{font-siz
 <figure><img src="../scorer_results/candidate_december.png"><figcaption>Figure 2. Fixed December chart produced by the provided score.py.</figcaption></figure>
 <p>Only the date changes, and the prediction goes from $821 on December 1 to $874 on December 31. The waves follow <code>market_index</code>, taken as the daily median of the validation file. The climb comes mostly from a quarter-end premium of up to about 3%, seen in March, June and September.</p>
 
-<h2>5. Limits</h2>
+<h2>5. The end of a quarter is a better time to sell</h2>
+<p>For whoever sells the transport, the last week of a quarter is a better time to price a load than the weeks just before or after it. Prices climb during March, June and September, then fall when the new quarter starts. The highest level of the ten months was on June 26.</p>
+<figure class="half"><img src="figures/03_daily_market_level.png"><figcaption>Figure 3. Daily price level, after removing the effect of distance, equipment, weight and lane. Shaded: last month of each quarter.</figcaption></figure>
+<table><tr><th>Quarter end</th><th class="n">First week of the month</th><th class="n">Last week of the month</th><th class="n">First week of the next quarter</th><th class="n">Fall after the quarter closes</th></tr>
+<tr><td>March</td><td class="n">0.98</td><td class="n">1.02</td><td class="n">0.99</td><td class="n">3.5%</td></tr>
+<tr><td>June</td><td class="n">1.03</td><td class="n">1.07</td><td class="n">1.03</td><td class="n">3.9%</td></tr>
+<tr><td>September</td><td class="n">0.99</td><td class="n">1.02</td><td class="n">1.00</td><td class="n">2.0%</td></tr></table>
+<p>Price level: 1.00 is the average of the ten months. On a $2,000 load, a 3% difference is about $60. For whoever buys the transport, the advice is the opposite: when the date is flexible, the first days of the new quarter are cheaper.</p>
+<p>Part of this movement comes from <code>market_index</code> and the yearly trend. After separating them, the model estimates a premium of up to about 3% at the end of the quarter, plus about 2% for Flatbed. The data shows the pattern but not its cause, and three quarter ends are a small sample.</p>
+
+<h2>6. Limits</h2>
 <ul>
 <li>All ten months were explored before the features were designed, so the validation error is somewhat optimistic.</li>
 <li>The December climb relies on only three earlier quarter ends.</li>
